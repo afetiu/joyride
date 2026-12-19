@@ -35,6 +35,7 @@ class SkydiveForeground : android.app.Service() {
     private var controls: SkydiveOverlays? = null
     private var gesture: SkydiveGesture? = null
     private var peer: SkydivePeer? = null
+    private var speech: SkydiveSpeech? = null
     private var target: SkydiveWindows.Target? = null
     private var serial = 0L
     private var w = 0
@@ -77,6 +78,9 @@ class SkydiveForeground : android.app.Service() {
             StartWidget.refresh(this)
             check(ax.performGlobalAction(AccessibilityService.GLOBAL_ACTION_HOME))
             peer = SkydivePeer(this, task, projection, captureSize()).also { it.start() }
+            // Spoken replies: read Joy's labels aloud in voice sessions, on device.
+            if (task.isEmpty() && SkydiveSpeech.enabled(this))
+                speech = SkydiveSpeech(this) { talking -> peer?.hush(talking) }
             main.postDelayed(deadline, handshake.toLong())
             main.postDelayed({ end(getString(R.string.pill_timeout), timedOut = true) },
                 transport.getLong("skydiveCallMs"))
@@ -157,7 +161,12 @@ class SkydiveForeground : android.app.Service() {
         if (method == "press_key" || method == "type_text") controls?.dismissGreeting()
         try {
             when (method) {
-                "skydive_label" -> done(controls?.announce(p.getString("text")) == true)
+                "skydive_label" -> {
+                    val text = p.getString("text")
+                    val shown = controls?.announce(text) == true
+                    if (shown) speech?.speak(text)
+                    done(shown)
+                }
                 "skydive_ink" -> done(controls?.draw(p, w, h) == true)
                 "type_text" -> done(SkydiveEditor.apply(ax, window, p, p.getString("text")))
                 "press_key" -> done(when (p.getString("key").lowercase()) {
@@ -184,6 +193,8 @@ class SkydiveForeground : android.app.Service() {
         main.removeCallbacksAndMessages(null)
         gesture?.cancel()
         unregisterReceiver(locked)
+        speech?.close()
+        speech = null
         peer?.close()
         val pillShown = try {
             timedOut && reason != null && controls?.showEndPill(reason) == true
