@@ -11,6 +11,7 @@
     <string name="more_options">More options</string>
     <string name="replay_setup">Replay setup</string>
     <string name="sign_out">Sign out</string>
+    <string name="spoken_replies">Spoken replies</string>
     <string name="widget_name">Start Joyride</string>
     <string name="widget_description">Start a voice session with Joy.</string>
     <string name="add_widget">Add Widget to Home</string>

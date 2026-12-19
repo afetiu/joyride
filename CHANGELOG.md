@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased (afetiu fork)
+
+- Spoken replies: in voice sessions, Joy reads her on-screen labels aloud with the
+  phone's own text-to-speech engine. The microphone is muted while she speaks so
+  she never hears her own reply. Turn it off from the **•••** menu → **Spoken replies**.
+
 ## 0.1.25
 
 - Switch ChatGPT accounts or workspaces from the **•••** menu. Joyride now sends

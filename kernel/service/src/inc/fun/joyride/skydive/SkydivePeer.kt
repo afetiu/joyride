@@ -80,6 +80,15 @@ internal class SkydivePeer(private val owner: SkydiveForeground, private val tas
 
     fun interrupt() = calls.post("interrupt")
 
+    // Half duplex: mute the microphone while Joy reads a reply aloud, so the
+    // spoken reply is never sent back to Skydive as a new instruction.
+    @Volatile private var hushed = false
+    fun hush(on: Boolean) {
+        if (!voice) return
+        hushed = on
+        scope.launch { if (!closed && live) mic?.setEnabled(!hushed) }
+    }
+
     private val events = object : PeerEvents() {
         override fun onConnectionChange(state: PeerConnectionState) {
             if (state == PeerConnectionState.FAILED || state == PeerConnectionState.DISCONNECTED ||
@@ -215,7 +224,7 @@ internal class SkydivePeer(private val owner: SkydiveForeground, private val tas
                 capturer.startCapture(size.first, size.second, SkydiveVideo.MAX_FPS)
                 if (voice && !closed) {
                     pc!!.setAudioRecording(true)
-                    mic!!.setEnabled(true)
+                    mic!!.setEnabled(!hushed)
                 }
                 main.post { if (!closed) owner.connected(voice) }
             } catch (_: Exception) { finish("Screen capture failed") }

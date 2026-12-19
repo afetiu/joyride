@@ -29,6 +29,7 @@ import androidx.browser.auth.AuthTabIntent
 import androidx.browser.customtabs.CustomTabsClient
 import inc.`fun`.joyride.art.*
 import inc.`fun`.joyride.skydive.SkydiveForeground
+import inc.`fun`.joyride.skydive.SkydiveSpeech
 import inc.`fun`.joyride.skydive.SkydiveWindows
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -417,6 +418,13 @@ class MainActivity : ComponentActivity() {
                 show(Page.WELCOME)
                 true
             }
+        }
+        options.menu.add(R.string.spoken_replies).apply {
+            isCheckable = true
+            isChecked = SkydiveSpeech.enabled(this@MainActivity)
+        }.setOnMenuItemClickListener {
+            SkydiveSpeech.setEnabled(this, !it.isChecked)
+            true
         }
         if (!accessDenied) options.menu.add(R.string.switch_account).setOnMenuItemClickListener {
             signIn()
